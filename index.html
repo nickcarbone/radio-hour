@@ -449,9 +449,11 @@ function tryVideo(){
     if(me!==vrun||!yp||!yp.getVideoData)return;let d;try{d=yp.getVideoData()}catch(e){return}
     if(!d||!d.title)return;
     const playing=yp.getPlayerState&&yp.getPlayerState()===1;
-    if(d.isLive){$("vs").textContent=playing?"Live":"Live. "+HINT}
-    else if(k==="v"&&++seen>3)return next();
-    else if(k!=="v")$("vs").textContent="Not live now. Latest broadcast: "+d.title;
+    /* YouTube only knows a stream is live once it has loaded, so give it time before deciding it isn't */
+    if(d.isLive||k==="c"){seen=0;$("vs").textContent=playing?"Live":"Live. "+HINT;return}
+    seen+=playing?3:1;
+    if(k==="v"){if(playing&&seen>8)next();else $("vs").textContent=HINT}
+    else if(seen>5)$("vs").textContent="Not live now. Latest broadcast: "+d.title;
   };
   api().then(()=>{if(me!==vrun)return;yp=new YT.Player(f,{events:{onReady:look,onStateChange:look,onError:bad}});vpoll=setInterval(look,1000)},()=>{if(me===vrun)$("vs").textContent=HINT});
 }
